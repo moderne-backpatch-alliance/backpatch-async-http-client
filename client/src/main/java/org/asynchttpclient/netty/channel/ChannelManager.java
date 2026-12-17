@@ -91,6 +91,9 @@ public class ChannelManager {
   private final long handshakeTimeout;
 
   private final ChannelPool channelPool;
+  // Bounded, unlike WebSocketClientCompressionHandler.INSTANCE, since the frame and buffer limits only
+  // bound compressed bytes. Null with compression off: its constructor needs Netty 4.1.122 or later.
+  private final WebSocketClientCompressionHandler webSocketCompressionHandler;
   private final ChannelGroup openChannels;
 
   private AsyncHttpClientHandler wsHandler;
@@ -98,6 +101,9 @@ public class ChannelManager {
   public ChannelManager(final AsyncHttpClientConfig config, Timer nettyTimer) {
 
     this.config = config;
+    webSocketCompressionHandler = config.isEnableWebSocketCompression()
+            ? new WebSocketClientCompressionHandler(config.getWebSocketMaxDecompressedFrameSize())
+            : null;
 
     this.sslEngineFactory = config.getSslEngineFactory() != null ? config.getSslEngineFactory() : new DefaultSslEngineFactory();
     try {
@@ -240,7 +246,7 @@ public class ChannelManager {
                 .addLast(AHC_WS_HANDLER, wsHandler);
 
         if (config.isEnableWebSocketCompression()) {
-          pipeline.addBefore(AHC_WS_HANDLER, WS_COMPRESSOR_HANDLER, WebSocketClientCompressionHandler.INSTANCE);
+          pipeline.addBefore(AHC_WS_HANDLER, WS_COMPRESSOR_HANDLER, webSocketCompressionHandler);
         }
 
         if (LOGGER.isDebugEnabled()) {
@@ -361,7 +367,7 @@ public class ChannelManager {
       pipeline.addAfter(AHC_HTTP_HANDLER, AHC_WS_HANDLER, wsHandler);
 
       if (config.isEnableWebSocketCompression()) {
-        pipeline.addBefore(AHC_WS_HANDLER, WS_COMPRESSOR_HANDLER, WebSocketClientCompressionHandler.INSTANCE);
+        pipeline.addBefore(AHC_WS_HANDLER, WS_COMPRESSOR_HANDLER, webSocketCompressionHandler);
       }
 
       pipeline.remove(AHC_HTTP_HANDLER);

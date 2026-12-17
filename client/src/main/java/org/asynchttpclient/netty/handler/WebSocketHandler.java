@@ -15,7 +15,11 @@ package org.asynchttpclient.netty.handler;
 
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.handler.codec.compression.DecompressionException;
 import io.netty.handler.codec.http.*;
+import io.netty.handler.codec.http.websocketx.CloseWebSocketFrame;
+import io.netty.handler.codec.http.websocketx.WebSocketCloseStatus;
 import io.netty.handler.codec.http.websocketx.WebSocketFrame;
 import org.asynchttpclient.AsyncHandler.State;
 import org.asynchttpclient.AsyncHttpClientConfig;
@@ -32,6 +36,8 @@ import java.io.IOException;
 
 import static io.netty.handler.codec.http.HttpHeaderNames.*;
 import static io.netty.handler.codec.http.HttpResponseStatus.SWITCHING_PROTOCOLS;
+import static org.asynchttpclient.netty.channel.ChannelManager.WS_DECODER_HANDLER;
+import static org.asynchttpclient.util.MiscUtils.getCause;
 import static org.asynchttpclient.ws.WebSocketUtils.getAcceptKey;
 
 @Sharable
@@ -135,6 +141,15 @@ public final class WebSocketHandler extends AsyncHttpClientHandler {
       // ignore, end of handshake response
       logger.error("Invalid message {}", e);
     }
+  }
+
+  @Override
+  public void exceptionCaught(ChannelHandlerContext ctx, Throwable e) {
+    // RFC 6455 section 7.4.1: 1009 for a message too big to process. Queued before the close below.
+    if (getCause(e) instanceof DecompressionException && ctx.pipeline().get(WS_DECODER_HANDLER) != null) {
+      ctx.writeAndFlush(new CloseWebSocketFrame(WebSocketCloseStatus.MESSAGE_TOO_BIG));
+    }
+    super.exceptionCaught(ctx, e);
   }
 
   @Override

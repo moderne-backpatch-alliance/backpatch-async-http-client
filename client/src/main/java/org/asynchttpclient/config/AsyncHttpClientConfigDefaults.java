@@ -65,6 +65,7 @@ public final class AsyncHttpClientConfigDefaults {
   public static final String HANDSHAKE_TIMEOUT_CONFIG = "handshakeTimeout";
   public static final String CHUNKED_FILE_CHUNK_SIZE_CONFIG = "chunkedFileChunkSize";
   public static final String WEBSOCKET_MAX_BUFFER_SIZE_CONFIG = "webSocketMaxBufferSize";
+  public static final String WEBSOCKET_MAX_DECOMPRESSED_FRAME_SIZE_CONFIG = "webSocketMaxDecompressedFrameSize";
   public static final String WEBSOCKET_MAX_FRAME_SIZE_CONFIG = "webSocketMaxFrameSize";
   public static final String KEEP_ENCODING_HEADER_CONFIG = "keepEncodingHeader";
   public static final String MAX_DECOMPRESSED_RESPONSE_SIZE_CONFIG = "maxDecompressedResponseSize";
@@ -273,6 +274,10 @@ public final class AsyncHttpClientConfigDefaults {
 
   public static int defaultWebSocketMaxBufferSize() {
     return AsyncHttpClientConfigHelper.getAsyncHttpClientConfig().getInt(ASYNC_CLIENT_CONFIG_ROOT + WEBSOCKET_MAX_BUFFER_SIZE_CONFIG);
+  }
+
+  public static int defaultWebSocketMaxDecompressedFrameSize() {
+    return AsyncHttpClientConfigHelper.getAsyncHttpClientConfig().getInt(ASYNC_CLIENT_CONFIG_ROOT + WEBSOCKET_MAX_DECOMPRESSED_FRAME_SIZE_CONFIG);
   }
 
   public static int defaultWebSocketMaxFrameSize() {
