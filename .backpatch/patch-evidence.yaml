@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.12.4.1-backpatch-00002
+release: 2.12.4.1-backpatch-00003
 baseline: v2.12.4+backpatch.baseline
 fixes:
   - cve: CVE-2026-40490
@@ -18,12 +18,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.asynchttpclient:async-http-client
-    note: New in this release; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00002 (backpatch-async-http-client@186f9e8).
+    note: Carried from 2.12.4.1-backpatch-00002; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00002 (backpatch-async-http-client@186f9e8).
+  - cve: CVE-2026-55688
+    upstream_fix_url: https://github.com/AsyncHttpClient/async-http-client/commit/8e4069cf3c92abe099db5fb13378ac2fe9e1fd3b
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-55688
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-async-http-client/commit/d3b10aa
+    basis: adapted
+    artifacts:
+      - org.asynchttpclient:async-http-client
+    note: New in this release; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00003 (backpatch-async-http-client@d3b10aa).
 tests:
-  commit: 186f9e8e461457d326106b2b922abb0d44960849
+  commit: d3b10aa8f3d6e1d1e37cfa64af558c7e52fb6e12
   command: mvn -B -T1 -pl client -am -Dmaven.test.failure.ignore=true clean test
   runtime: openjdk version 1.8.0_382, Apache Maven 3.9.16
-  report: async-http-client-2.12.4.1-backpatch-00002-tests.zip
-  report_sha256: cc5af3e5e369b2701dd7baebcb6a2395d5b296e7dc6c364871d84bf024dd5bc6
+  report: async-http-client-2.12.4.1-backpatch-00003-tests.zip
+  report_sha256: 35d9275932548e3c97f87563c639f387abbee14185d686cd72c5ce1e70a53900
   result: pass
   note: "917 tests at the patch commit, 0 of them skipped by the suite, 1 failed or errored, each an accepted named exception. Ran, failed and accepted as named exceptions: org.asynchttpclient.AsyncStreamHandlerTest#asyncOptionsTest (red at the baseline 2.12.4 and in counter 00001 for the same cause: online test, www.apache.org answers OPTIONS with a 301 and no Allow header, so the test throws NullPointerException; external site, not the code (evidence-00001-baseline/README.txt))."
