@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.12.4.1-backpatch-00006
+release: 2.12.4.1-backpatch-00007
 baseline: v2.12.4+backpatch.baseline
 fixes:
   - cve: CVE-2026-40490
@@ -50,12 +50,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.asynchttpclient:async-http-client
-    note: New in this release; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00006 (backpatch-async-http-client@5c30ac5).
+    note: Carried from 2.12.4.1-backpatch-00006; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00006 (backpatch-async-http-client@5c30ac5).
+  - cve: CVE-2026-107227
+    upstream_fix_url: https://github.com/AsyncHttpClient/async-http-client/commit/b61637f30327f314b7693418f12ce141ac6b2b30
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-107227
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-async-http-client/commit/d876679
+    basis: adapted
+    artifacts:
+      - org.asynchttpclient:async-http-client
+    note: New in this release; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00007 (backpatch-async-http-client@d876679). Affects you if you turn on WebSocket compression and something in your build keeps Netty below 4.1.122. The fix bounds how far a compressed WebSocket message may inflate with a Netty constructor that first appeared in Netty 4.1.122, and this release depends on Netty 4.1.122.Final. With `setEnablewebSocketCompression(true)` and an older Netty on the classpath, creating the client fails with a `NoSuchMethodError` for `WebSocketClientCompressionHandler(int)`; a client with WebSocket compression off works on the older Netty as before. Raise Netty to 4.1.122 or later, or turn WebSocket compression off, which leaves no compressed messages to inflate.
 tests:
-  commit: 5c30ac55c9fb0065c8a06cff7e4c2e45cc281017
+  commit: d876679a5ef647e07d51f496bba74122ae4c47d7
   command: mvn -B -T1 -pl client -am -Dmaven.test.failure.ignore=true clean test
   runtime: openjdk version 1.8.0_382, Apache Maven 3.9.16
-  report: async-http-client-2.12.4.1-backpatch-00006-tests.zip
-  report_sha256: 83d2cd9f343c4dc0de1e5065a28fad22890bfe74bec3e6c42220ea2f63ad7437
+  report: async-http-client-2.12.4.1-backpatch-00007-tests.zip
+  report_sha256: 1189237c35ea978e68eebdf2d7b04ab894e7ed72ec2bc56896522e32b2784763
   result: pass
-  note: "968 tests at the patch commit, 20 of them skipped by the suite, 1 failed or errored, each an accepted named exception. Ran, failed and accepted as named exceptions: org.asynchttpclient.AsyncStreamHandlerTest#asyncOptionsTest (red at the baseline 2.12.4 and in counter 00001 for the same cause: online test, www.apache.org answers OPTIONS with a 301 and no Allow header, so the test throws NullPointerException; external site, not the code (evidence-00001-baseline/README.txt))."
+  note: "977 tests at the patch commit, 20 of them skipped by the suite, 1 failed or errored, each an accepted named exception. Ran, failed and accepted as named exceptions: org.asynchttpclient.AsyncStreamHandlerTest#asyncOptionsTest (red at the baseline 2.12.4 and in counter 00001 for the same cause: online test, www.apache.org answers OPTIONS with a 301 and no Allow header, so the test throws NullPointerException; external site, not the code (evidence-00001-baseline/README.txt))."
