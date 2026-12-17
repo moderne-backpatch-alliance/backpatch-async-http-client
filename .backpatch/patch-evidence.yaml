@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.12.4.1-backpatch-00005
+release: 2.12.4.1-backpatch-00006
 baseline: v2.12.4+backpatch.baseline
 fixes:
   - cve: CVE-2026-40490
@@ -42,12 +42,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.asynchttpclient:async-http-client
-    note: New in this release; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00005 (backpatch-async-http-client@849af92).
+    note: Carried from 2.12.4.1-backpatch-00005; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00005 (backpatch-async-http-client@849af92).
+  - cve: CVE-2026-107226
+    upstream_fix_url: https://github.com/AsyncHttpClient/async-http-client/commit/6ec7ee45034d154f502852a962d2891746fb82c1
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-107226
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-async-http-client/commit/5c30ac5
+    basis: adapted
+    artifacts:
+      - org.asynchttpclient:async-http-client
+    note: New in this release; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00006 (backpatch-async-http-client@5c30ac5).
 tests:
-  commit: 849af92043587ef9923136803bc8c704398c64df
+  commit: 5c30ac55c9fb0065c8a06cff7e4c2e45cc281017
   command: mvn -B -T1 -pl client -am -Dmaven.test.failure.ignore=true clean test
   runtime: openjdk version 1.8.0_382, Apache Maven 3.9.16
-  report: async-http-client-2.12.4.1-backpatch-00005-tests.zip
-  report_sha256: 07315ba43d8ceb685c62f34921a8df57d1af0ba234bf909570fe56bf199f5667
+  report: async-http-client-2.12.4.1-backpatch-00006-tests.zip
+  report_sha256: 83d2cd9f343c4dc0de1e5065a28fad22890bfe74bec3e6c42220ea2f63ad7437
   result: pass
-  note: "949 tests at the patch commit, 20 of them skipped by the suite, 1 failed or errored, each an accepted named exception. Ran, failed and accepted as named exceptions: org.asynchttpclient.AsyncStreamHandlerTest#asyncOptionsTest (red at the baseline 2.12.4 and in counter 00001 for the same cause: online test, www.apache.org answers OPTIONS with a 301 and no Allow header, so the test throws NullPointerException; external site, not the code (evidence-00001-baseline/README.txt))."
+  note: "968 tests at the patch commit, 20 of them skipped by the suite, 1 failed or errored, each an accepted named exception. Ran, failed and accepted as named exceptions: org.asynchttpclient.AsyncStreamHandlerTest#asyncOptionsTest (red at the baseline 2.12.4 and in counter 00001 for the same cause: online test, www.apache.org answers OPTIONS with a 301 and no Allow header, so the test throws NullPointerException; external site, not the code (evidence-00001-baseline/README.txt))."
