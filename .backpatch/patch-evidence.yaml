@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.12.4.1-backpatch-00007
+release: 2.12.4.1-backpatch-00008
 baseline: v2.12.4+backpatch.baseline
 fixes:
   - cve: CVE-2026-40490
@@ -58,12 +58,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.asynchttpclient:async-http-client
-    note: New in this release; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00007 (backpatch-async-http-client@d876679). Affects you if you turn on WebSocket compression and something in your build keeps Netty below 4.1.122. The fix bounds how far a compressed WebSocket message may inflate with a Netty constructor that first appeared in Netty 4.1.122, and this release depends on Netty 4.1.122.Final. With `setEnablewebSocketCompression(true)` and an older Netty on the classpath, creating the client fails with a `NoSuchMethodError` for `WebSocketClientCompressionHandler(int)`; a client with WebSocket compression off works on the older Netty as before. Raise Netty to 4.1.122 or later, or turn WebSocket compression off, which leaves no compressed messages to inflate.
+    note: Carried from 2.12.4.1-backpatch-00007; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00007 (backpatch-async-http-client@d876679). Affects you if you turn on WebSocket compression and something in your build keeps Netty below 4.1.122. The fix bounds how far a compressed WebSocket message may inflate with a Netty constructor that first appeared in Netty 4.1.122, and this release depends on Netty 4.1.122.Final. With `setEnablewebSocketCompression(true)` and an older Netty on the classpath, creating the client fails with a `NoSuchMethodError` for `WebSocketClientCompressionHandler(int)`; a client with WebSocket compression off works on the older Netty as before. Raise Netty to 4.1.122 or later, or turn WebSocket compression off, which leaves no compressed messages to inflate.
+  - cve: CVE-2026-107228
+    upstream_fix_url: https://github.com/AsyncHttpClient/async-http-client/commit/fd9763620725126c1c8bb0af1ceb9a7523099a5f
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-107228
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-async-http-client/commit/ade5467
+    basis: adapted
+    artifacts:
+      - org.asynchttpclient:async-http-client
+    note: New in this release; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00008 (backpatch-async-http-client@ade5467).
 tests:
-  commit: d876679a5ef647e07d51f496bba74122ae4c47d7
+  commit: ade546738f405d3544f257a63215fd5c69895b34
   command: mvn -B -T1 -pl client -am -Dmaven.test.failure.ignore=true clean test
   runtime: openjdk version 1.8.0_382, Apache Maven 3.9.16
-  report: async-http-client-2.12.4.1-backpatch-00007-tests.zip
-  report_sha256: 1189237c35ea978e68eebdf2d7b04ab894e7ed72ec2bc56896522e32b2784763
+  report: async-http-client-2.12.4.1-backpatch-00008-tests.zip
+  report_sha256: e874f17a9bcf7da141b4ff449f197da7a2f0a5e5768b9f21a8576290f064081a
   result: pass
-  note: "977 tests at the patch commit, 20 of them skipped by the suite, 1 failed or errored, each an accepted named exception. Ran, failed and accepted as named exceptions: org.asynchttpclient.AsyncStreamHandlerTest#asyncOptionsTest (red at the baseline 2.12.4 and in counter 00001 for the same cause: online test, www.apache.org answers OPTIONS with a 301 and no Allow header, so the test throws NullPointerException; external site, not the code (evidence-00001-baseline/README.txt))."
+  note: "992 tests at the patch commit, 20 of them skipped by the suite, 1 failed or errored, each an accepted named exception. Known flake org.asynchttpclient.reactivestreams.ReactiveStreamsErrorTest#requestTimeoutCancelsBodyStream failed in the full run and passed when counter.py reran its class alone once, which counts as a pass (Peter's flaky rule, applied by the tool because this suite has no rerun of its own); the first run's report is in the archive as FLAKY-first-run-*. Ran, failed and accepted as named exceptions: org.asynchttpclient.AsyncStreamHandlerTest#asyncOptionsTest (red at the baseline 2.12.4 and in counter 00001 for the same cause: online test, www.apache.org answers OPTIONS with a 301 and no Allow header, so the test throws NullPointerException; external site, not the code (evidence-00001-baseline/README.txt))."
