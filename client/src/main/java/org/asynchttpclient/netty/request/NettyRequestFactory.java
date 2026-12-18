@@ -17,6 +17,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.http.*;
 import io.netty.handler.codec.http.cookie.ClientCookieEncoder;
+import io.netty.handler.codec.http.cookie.Cookie;
 import org.asynchttpclient.AsyncHttpClientConfig;
 import org.asynchttpclient.Realm;
 import org.asynchttpclient.Request;
@@ -29,6 +30,10 @@ import org.asynchttpclient.uri.Uri;
 import org.asynchttpclient.util.StringUtils;
 
 import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import static io.netty.handler.codec.http.HttpHeaderNames.*;
 import static org.asynchttpclient.util.AuthenticatorUtils.perRequestAuthorizationHeader;
@@ -47,6 +52,76 @@ public final class NettyRequestFactory {
   NettyRequestFactory(AsyncHttpClientConfig config) {
     this.config = config;
     cookieEncoder = config.isUseLaxCookieEncoder() ? ClientCookieEncoder.LAX : ClientCookieEncoder.STRICT;
+  }
+
+  /**
+   * Adds the request's cookies to any {@code Cookie} header the caller set, instead of replacing it. Where
+   * both name one cookie the caller's wins. The caller's text is kept verbatim: a decode and re-encode would
+   * drop values the strict decoder rejects. One field only, as RFC 6265 Section 5.4 requires.
+   */
+  private void mergeCookies(List<Cookie> cookies, HttpHeaders headers) {
+    List<String> callerHeaders = headers.getAll(COOKIE);
+    if (callerHeaders.isEmpty()) {
+      if (isNonEmpty(cookies)) {
+        headers.set(COOKIE, cookieEncoder.encode(cookies));
+      }
+      return;
+    }
+    if (callerHeaders.size() == 1 && !isNonEmpty(cookies)) {
+      // Nothing to merge: leave the caller's bytes alone, unless the field is blank.
+      if (callerHeaders.get(0).trim().isEmpty()) {
+        headers.remove(COOKIE);
+      }
+      return;
+    }
+
+    StringBuilder merged = new StringBuilder();
+    Set<String> callerNames = new HashSet<>(4);
+    for (String callerHeader : callerHeaders) {
+      // Appended as one run, trimming only the delimiters at the ends so the join cannot double them.
+      int start = 0;
+      int end = callerHeader.length();
+      while (start < end && (callerHeader.charAt(start) == ';' || callerHeader.charAt(start) <= ' ')) {
+        start++;
+      }
+      while (end > start && (callerHeader.charAt(end - 1) == ';' || callerHeader.charAt(end - 1) <= ' ')) {
+        end--;
+      }
+      if (start == end) {
+        continue;
+      }
+      if (merged.length() > 0) {
+        merged.append("; ");
+      }
+      merged.append(callerHeader, start, end);
+      for (String pair : callerHeader.split(";")) {
+        int eq = pair.indexOf('=');
+        // Case-sensitive, but trimmed: "a = 1" still names "a".
+        String name = (eq >= 0 ? pair.substring(0, eq) : pair).trim();
+        if (!name.isEmpty()) {
+          callerNames.add(name);
+        }
+      }
+    }
+
+    List<Cookie> notSetByCaller = new ArrayList<>(cookies.size());
+    for (Cookie cookie : cookies) {
+      if (!callerNames.contains(cookie.name())) {
+        notSetByCaller.add(cookie);
+      }
+    }
+    if (!notSetByCaller.isEmpty()) {
+      if (merged.length() > 0) {
+        merged.append("; ");
+      }
+      merged.append(cookieEncoder.encode(notSetByCaller));
+    }
+
+    if (merged.length() == 0) {
+      headers.remove(COOKIE);
+    } else {
+      headers.set(COOKIE, merged.toString());
+    }
   }
 
   private NettyBody body(Request request) {
@@ -146,9 +221,8 @@ public final class NettyRequestFactory {
       // assign headers as configured on request
       headers.set(request.getHeaders());
 
-      if (isNonEmpty(request.getCookies())) {
-        headers.set(COOKIE, cookieEncoder.encode(request.getCookies()));
-      }
+      // Unconditional: it also folds several caller-set Cookie fields into one.
+      mergeCookies(request.getCookies(), headers);
 
       String userDefinedAcceptEncoding = headers.get(ACCEPT_ENCODING);
       if (userDefinedAcceptEncoding != null) {
