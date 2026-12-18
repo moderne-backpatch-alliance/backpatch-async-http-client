@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.12.4.1-backpatch-00008
+release: 2.12.4.1-backpatch-00009
 baseline: v2.12.4+backpatch.baseline
 fixes:
   - cve: CVE-2026-40490
@@ -66,12 +66,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.asynchttpclient:async-http-client
-    note: New in this release; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00008 (backpatch-async-http-client@ade5467).
+    note: Carried from 2.12.4.1-backpatch-00008; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00008 (backpatch-async-http-client@ade5467).
+  - cve: CVE-2026-107281
+    upstream_fix_url: https://github.com/AsyncHttpClient/async-http-client/commit/73813babf51231ee79f7da4f07b777f19f48d34d
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-107281
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-async-http-client/commit/5edbec7
+    basis: adapted
+    artifacts:
+      - org.asynchttpclient:async-http-client
+    note: New in this release; ported onto 2.12.4; fixed at 2.12.4.1-backpatch-00009 (backpatch-async-http-client@5edbec7).
 tests:
-  commit: ade546738f405d3544f257a63215fd5c69895b34
+  commit: 5edbec79c629f7d534e6bddaf671dec6a2c24f0a
   command: mvn -B -T1 -pl client -am -Dmaven.test.failure.ignore=true clean test
   runtime: openjdk version 1.8.0_382, Apache Maven 3.9.16
-  report: async-http-client-2.12.4.1-backpatch-00008-tests.zip
-  report_sha256: e874f17a9bcf7da141b4ff449f197da7a2f0a5e5768b9f21a8576290f064081a
+  report: async-http-client-2.12.4.1-backpatch-00009-tests.zip
+  report_sha256: dd2cc801cb23324438ddd12f44ecff0b66c5a91f137a73209cf9768961d2a1d3
   result: pass
-  note: "992 tests at the patch commit, 20 of them skipped by the suite, 1 failed or errored, each an accepted named exception. Known flake org.asynchttpclient.reactivestreams.ReactiveStreamsErrorTest#requestTimeoutCancelsBodyStream failed in the full run and passed when counter.py reran its class alone once, which counts as a pass (Peter's flaky rule, applied by the tool because this suite has no rerun of its own); the first run's report is in the archive as FLAKY-first-run-*. Ran, failed and accepted as named exceptions: org.asynchttpclient.AsyncStreamHandlerTest#asyncOptionsTest (red at the baseline 2.12.4 and in counter 00001 for the same cause: online test, www.apache.org answers OPTIONS with a 301 and no Allow header, so the test throws NullPointerException; external site, not the code (evidence-00001-baseline/README.txt))."
+  note: "1000 tests at the patch commit, 20 of them skipped by the suite, 1 failed or errored, each an accepted named exception. Known flake org.asynchttpclient.reactivestreams.ReactiveStreamsErrorTest#requestTimeoutCancelsBodyStream failed in the full run and passed when counter.py reran its class alone once, which counts as a pass (Peter's flaky rule, applied by the tool because this suite has no rerun of its own); the first run's report is in the archive as FLAKY-first-run-*. Ran, failed and accepted as named exceptions: org.asynchttpclient.AsyncStreamHandlerTest#asyncOptionsTest (red at the baseline 2.12.4 and in counter 00001 for the same cause: online test, www.apache.org answers OPTIONS with a 301 and no Allow header, so the test throws NullPointerException; external site, not the code (evidence-00001-baseline/README.txt))."
